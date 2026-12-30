@@ -1,0 +1,12 @@
+{
+  "nodes": [
+    {
+      "id": "web",
+      "name": "Web",
+      "package": "@your-name/hello-web@0.1.0",
+      "config": { "HELLO_MESSAGE": "Hello from my first Template" }
+    }
+  ],
+  "dependencies": [],
+  "connections": []
+}

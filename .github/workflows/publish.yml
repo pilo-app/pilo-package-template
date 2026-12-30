@@ -1,0 +1,36 @@
+# Checks every push and pull request, and publishes what is new on main.
+# Needs two repository secrets: PILO_PUBLISH_TOKEN and PILO_SIGNING_KEY (the content of your key file).
+name: publish
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pilo
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/pilo" https://github.com/pilo-app/pilo-packages/releases/latest/download/pilo-linux-amd64
+          chmod +x "$RUNNER_TEMP/pilo"
+          echo "PILO=$RUNNER_TEMP/pilo" >> "$GITHUB_ENV"
+      - run: scripts/check.sh
+      - name: Publish
+        if: github.event_name == 'push' && !github.event.repository.is_template
+        env:
+          PILO_PUBLISH_TOKEN: ${{ secrets.PILO_PUBLISH_TOKEN }}
+          PILO_SIGNING_KEY: ${{ secrets.PILO_SIGNING_KEY }}
+        run: |
+          if [ -z "$PILO_PUBLISH_TOKEN" ] || [ -z "$PILO_SIGNING_KEY" ]; then
+            echo "::notice::The publishing secrets are not set, so nothing was published."
+            exit 0
+          fi
+          umask 077
+          printf '%s\n' "$PILO_SIGNING_KEY" > "$RUNNER_TEMP/signing.key"
+          scripts/publish.sh "$RUNNER_TEMP/signing.key"

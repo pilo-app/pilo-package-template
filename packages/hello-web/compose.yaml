@@ -1,0 +1,16 @@
+services:
+  web:
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    restart: unless-stopped
+    environment:
+      HELLO_MESSAGE: ${HELLO_MESSAGE:-Hello from Pilo}
+    ports:
+      - "${HELLO_BIND:-127.0.0.1}:${HELLO_PORT:-8080}:80"
+    volumes:
+      # The image fills ${VARIABLES} in this file when it starts.
+      - ./config/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 80"]
+      interval: 5s
+      timeout: 3s
+      retries: 20

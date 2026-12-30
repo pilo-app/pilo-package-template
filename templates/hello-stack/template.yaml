@@ -1,0 +1,13 @@
+apiVersion: template.pilo.dev/v1alpha1
+name: "@your-name/hello-stack"
+displayName: Hello stack
+version: 0.1.0
+kind: template
+description: The hello page, already configured.
+license: MIT
+stack: stack.json
+# Every package a Node uses, pinned to the digest `pilo pkg pack` prints for it.
+dependencies:
+  - package: "@your-name/hello-web"
+    version: 0.1.0
+    digest: sha256:86276659fc0ed1089fd0068f72d577149dc515c3c039969e8957f4d21cc035a8
