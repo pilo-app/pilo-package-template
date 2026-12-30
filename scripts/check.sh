@@ -4,8 +4,6 @@
 set -eu
 pilo="${PILO:-pilo}"
 cd "$(dirname "$0")/.."
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
 failed=0
 
 for dir in packages/*/ templates/*/; do
@@ -14,7 +12,7 @@ done
 
 for dir in packages/*/; do
   name="$(sed -n 's/^name: "\(.*\)"$/\1/p' "$dir/action.yaml")"
-  digest="$("$pilo" pkg pack "$dir" "$work/package.tgz")"
+  digest="$("$pilo" pkg digest "$dir")"
   for template in templates/*/template.yaml; do
     grep -q "package: \"$name\"" "$template" || continue
     if ! grep -q "$digest" "$template"; then

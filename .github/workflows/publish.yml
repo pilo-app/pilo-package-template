@@ -1,5 +1,6 @@
 # Checks every push and pull request, and publishes what is new on main.
-# Needs two repository secrets: PILO_PUBLISH_TOKEN and PILO_SIGNING_KEY (the content of your key file).
+# Needs two repository secrets: PILO_PUBLISH_TOKEN and PILO_SIGNING_KEY
+# (the content of the file that `pilo pkg keygen` writes).
 name: publish
 
 on:
@@ -17,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install pilo
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/pilo" https://github.com/pilo-app/pilo-packages/releases/latest/download/pilo-linux-amd64
+          curl -fsSL -o "$RUNNER_TEMP/pilo" https://panel.pilo.app/install/pilo-linux-amd64
           chmod +x "$RUNNER_TEMP/pilo"
           echo "PILO=$RUNNER_TEMP/pilo" >> "$GITHUB_ENV"
       - run: scripts/check.sh
